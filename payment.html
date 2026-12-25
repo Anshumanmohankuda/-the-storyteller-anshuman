@@ -19,6 +19,7 @@
     .timer{font-weight:bold;color:var(--gold)}
     button{width:100%;margin-top:18px;border:0;border-radius:999px;background:var(--gold);color:#21170d;padding:15px;font-size:16px;font-weight:700;cursor:pointer}
     button:disabled{opacity:.45;cursor:not-allowed}
+    .upi-button{display:block;width:100%;margin:16px 0 0;border-radius:999px;background:#16a34a;color:#ffffff;padding:15px;text-align:center;text-decoration:none;font-size:16px;font-weight:700}
     .notice{padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:14px}
     .hidden{display:none!important}
     label{display:block;margin-top:14px}
@@ -38,6 +39,7 @@
       <div id="qrArea">
         <img class="qr" src="./phonepe-qr.jpg" alt="PhonePe payment QR code">
       </div>
+      <a id="upiPayButton" class="upi-button" href="#" aria-label="Pay using a UPI app">Pay with UPI app</a>
       <div id="expired" class="notice hidden">The 3-minute display period has ended. Please refresh this page to start again.</div>
       <div class="notice muted">The timer only hides this QR image on this page. It does not technically expire the QR code itself. Please pay only the amount shown above.</div>
 
@@ -80,6 +82,15 @@
       '<p><span class="muted">Access:</span> ' +
       (access === "rent" ? "Rent — 15 days" : "Buy — permanent") + '</p>' +
       '<p class="amount">Pay ₹' + amount + '</p>';
+
+    // Official UPI ID. UPI app launch does not verify payment.
+    const upiId = "8117023277@ybl";
+    const paymentNote = access === "rent" ? "The Dream Past - Rent (15 days)" : "The Dream Past - Buy";
+    const upiLink = "upi://pay?pa=" + encodeURIComponent(upiId) +
+      "&pn=" + encodeURIComponent("The Storyteller Anshuman") +
+      "&am=" + encodeURIComponent(amount) +
+      "&cu=INR&tn=" + encodeURIComponent(paymentNote);
+    document.getElementById("upiPayButton").href = upiLink;
 
     let remaining = 180;
     const countdown = document.getElementById("countdown");
