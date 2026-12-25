@@ -1,164 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17130f">
-  <title>Payment | The Storyteller Anshuman</title>
-  <style>
-    :root{--bg:#17130f;--panel:#211b16;--text:#f7f1e8;--muted:#c7b9a8;--gold:#d9ad69;--line:#514335}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Arial,sans-serif}
-    .wrap{width:min(760px,92%);margin:32px auto}
-    .back{color:var(--gold);text-decoration:none}
-    h1{font-family:Georgia,serif;font-size:clamp(2rem,7vw,3rem);line-height:1.12;margin:18px 0 8px}
-    .muted{color:var(--muted)}
-    .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:20px}
-    .amount{font-size:2rem;color:var(--gold);font-weight:bold}
-    .qr{display:block;width:min(300px,100%);height:auto;margin:18px auto;border-radius:12px;background:white;padding:8px}
-    .timer{font-weight:bold;color:var(--gold)}
-    button{width:100%;margin-top:18px;border:0;border-radius:999px;background:var(--gold);color:#21170d;padding:15px;font-size:16px;font-weight:700;cursor:pointer}
-    button:disabled{opacity:.45;cursor:not-allowed}
-    .razorpay-button{display:block;width:100%;margin:16px 0 0;border-radius:999px;background:#16a34a;color:#ffffff;padding:15px;text-align:center;text-decoration:none;font-size:16px;font-weight:700}
-    .qr-heading{margin:22px 0 6px;font-weight:700;color:var(--gold)}
-    .notice{padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:14px}
-    .hidden{display:none!important}
-    label{display:block;margin-top:14px}
-    input[type=text]{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:#100d0a;color:white;font-size:16px}
-    footer{margin:26px 0;color:var(--muted);font-size:14px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Payment System Update | The Storyteller Anshuman</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;color:#f7f8fc;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(circle at top,#263957 0,#101827 48%,#090e18 100%)}
+.card{width:min(100%,560px);padding:42px 30px;text-align:center;border:1px solid rgba(255,255,255,.13);border-radius:22px;background:rgba(255,255,255,.07);box-shadow:0 22px 70px rgba(0,0,0,.3)}
+.mark{width:66px;height:66px;margin:0 auto 22px;display:grid;place-items:center;border-radius:50%;font-size:30px;background:rgba(231,184,92,.15);color:#f0c879;border:1px solid rgba(240,200,121,.35)}
+.eyebrow{margin:0 0 12px;color:#f0c879;font-size:12px;letter-spacing:2.2px;text-transform:uppercase;font-weight:700}
+h1{margin:0 0 16px;font-size:clamp(28px,6vw,39px);line-height:1.15}
+.message{margin:0 auto;max-width:430px;color:#d2d9e5;line-height:1.7;font-size:16px}
+.status{margin:28px auto 24px;padding:14px 16px;max-width:390px;border-radius:12px;background:rgba(240,200,121,.09);color:#f5dfb4;line-height:1.55;font-size:14px}
+a{display:inline-block;margin-top:4px;padding:13px 23px;border-radius:999px;background:#f0c879;color:#172033;text-decoration:none;font-weight:700}a:hover{background:#ffda91}
+.footer{margin:28px 0 0;color:#9ca9bc;font-size:12px}
+</style>
 </head>
 <body>
-  <main class="wrap">
-    <a class="back" href="details.html">← Back</a>
-    <h1>Complete your payment</h1>
-    <p class="muted">Please scan the QR code using PhonePe or another UPI app. Then submit your payment confirmation for manual verification.</p>
-
-    <section class="panel">
-      <div id="orderSummary"></div>
-      <a id="razorpayButton" class="razorpay-button" href="#" target="_blank" rel="noopener">Pay securely with Razorpay — ₹50</a>
-      <p class="qr-heading">Or pay using the QR code</p>
-      <p class="timer">QR available for: <span id="countdown">03:00</span></p>
-      <div id="qrArea">
-        <img class="qr" src="./phonepe-qr.jpg" alt="UPI payment QR code">
-      </div>
-      <div id="expired" class="notice hidden">The QR display period has ended. Refresh this page to show the QR again. The Razorpay payment option remains available.</div>
-      <div class="notice muted">You can pay through Razorpay or scan the QR code. After paying, submit the confirmation form below. Your payment will be checked manually.</div>
-
-      <form id="paymentForm">
-        <label for="upiRef">UPI transaction ID / reference number (if available)</label>
-        <input id="upiRef" name="upiRef" type="text" maxlength="80" placeholder="Enter UPI reference number">
-        <button id="submitBtn" type="submit">I have paid — submit request</button>
-      </form>
-
-      <div id="sending" class="notice hidden">Submitting your request… Please wait.</div>
-      <div id="success" class="notice hidden">
-        <strong>Request submitted.</strong><br>
-        Thank you! Your payment will be checked manually. If verified, the reading details will be sent to your email, usually within 30 minutes. For help, contact
-        <a href="mailto:ansukrish20@gmail.com" style="color:var(--gold)">ansukrish20@gmail.com</a> or
-        <a href="tel:+916371891095" style="color:var(--gold)">+91 6371891095</a>.
-      </div>
-      <div id="error" class="notice hidden">We couldn't send your request. Please try again or contact the author directly.</div>
-    </section>
-    <footer>Never share your UPI PIN or OTP with anyone.</footer>
-  </main>
-
-  <script>
-    // Your Google Apps Script Web App URL
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxYvuKMOg8QbKxp1e_2pRPUO7t1zVdd_wp5QsTKcU3ml7UCPH8TU9QUqU35KEaXVSQ/exec";
-
-    const params = new URLSearchParams(location.search);
-    const name = params.get("name") || "Reader";
-    const email = params.get("email") || "";
-    const access = params.get("access") === "rent" ? "rent" : "buy";
-    const amount = access === "rent" ? "25" : "50";
-
-    function escapeHtml(value) {
-      return String(value).replace(/[&<>"']/g, character => ({
-        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-      })[character]);
-    }
-
-    document.getElementById("orderSummary").innerHTML =
-      '<p><span class="muted">Reader:</span> ' + escapeHtml(name) + '</p>' +
-      '<p><span class="muted">Access:</span> ' +
-      (access === "rent" ? "Rent — 15 days" : "Buy — permanent") + '</p>' +
-      '<p class="amount">Pay ₹' + amount + '</p>';
-
-    // Razorpay hosted payment links. These collect payment; verification remains manual.
-    const razorpayLinks = {
-      buy: "https://rzp.io/rzp/q3qYwQbs",
-      rent: "https://rzp.io/rzp/YLZfSN7t"
-    };
-    const razorpayButton = document.getElementById("razorpayButton");
-    razorpayButton.href = access === "rent" ? razorpayLinks.rent : razorpayLinks.buy;
-    razorpayButton.textContent = "Pay securely with Razorpay — ₹" + amount;
-
-    let remaining = 180;
-    const countdown = document.getElementById("countdown");
-    const qrArea = document.getElementById("qrArea");
-    const expired = document.getElementById("expired");
-    const submitBtn = document.getElementById("submitBtn");
-    const paymentForm = document.getElementById("paymentForm");
-    const sending = document.getElementById("sending");
-    const success = document.getElementById("success");
-    const error = document.getElementById("error");
-
-    const timer = setInterval(() => {
-      remaining--;
-      countdown.textContent =
-        String(Math.floor(remaining / 60)).padStart(2, "0") + ":" +
-        String(remaining % 60).padStart(2, "0");
-
-      if (remaining <= 0) {
-        clearInterval(timer);
-        qrArea.classList.add("hidden");
-        expired.classList.remove("hidden");
-      }
-    }, 1000);
-
-    paymentForm.addEventListener("submit", async event => {
-      event.preventDefault();
-      error.classList.add("hidden");
-
-      if (!email) {
-        error.textContent = "Your email address is missing. Please go back and enter your details again.";
-        error.classList.remove("hidden");
-        return;
-      }
-
-      submitBtn.disabled = true;
-      sending.classList.remove("hidden");
-
-      // Field names match the Google Apps Script sheet-writing code.
-      const payload = {
-        name: name,
-        email: email,
-        accessType: access === "rent" ? "Rent (15 days)" : "Buy (permanent)",
-        amount: "₹" + amount,
-        upiReference: document.getElementById("upiRef").value.trim() || "Not provided"
-      };
-
-      try {
-        // text/plain avoids a browser CORS preflight for this Apps Script POST.
-        // Apps Script records the request in the sheet; manual payment checking is still required.
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-
-        sending.classList.add("hidden");
-        paymentForm.classList.add("hidden");
-        success.classList.remove("hidden");
-      } catch (submitError) {
-        sending.classList.add("hidden");
-        error.textContent = "We couldn't send your request. Please check your internet connection and try again, or contact the author.";
-        error.classList.remove("hidden");
-        submitBtn.disabled = false;
-      }
-    });
-  </script>
+<main class="card">
+<div class="mark" aria-hidden="true">✦</div>
+<p class="eyebrow">The Storyteller Anshuman</p>
+<h1>We're getting things ready.</h1>
+<p class="message">Our secure online payment and book-unlocking system is currently being set up. We're working to make your purchase and reading experience smooth and safe.</p>
+<div class="status"><strong>Payment is temporarily unavailable.</strong><br>Please don't make a payment or share payment details until this page is updated.</div>
+<a href="index.html">Return to Home</a>
+<p class="footer">Thank you for your patience and support.</p>
+</main>
 </body>
 </html>
