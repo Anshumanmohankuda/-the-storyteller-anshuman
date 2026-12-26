@@ -251,84 +251,78 @@ p {
   text-align: center;
 }
 .upcoming-books {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
-  max-width: 700px;
+  display: flex;
+  gap: 22px;
+  max-width: 760px;
   margin: 28px auto 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 8px 4px 18px;
+  scrollbar-width: thin;
 }
 .upcoming-book-card {
+  flex: 0 0 calc(50% - 11px);
+  min-width: 250px;
   padding: 18px;
   border: 1px solid var(--line);
   background: #fffdf9;
+  scroll-snap-align: center;
+}
+.upcoming-book-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin-top: 12px;
+}
+.upcoming-book-controls button {
+  border: 1px solid var(--wine);
+  color: var(--wine);
+  background: transparent;
+  padding: 8px 15px;
+  cursor: pointer;
+  font: 13px Arial, sans-serif;
 }
 .book-art {
-  position: relative;
   width: min(100%, 230px);
   aspect-ratio: 2 / 3;
   margin: 0 auto 18px;
-  overflow: hidden;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #f8f0df;
-  box-shadow: 8px 10px 22px #0002;
-  border: 5px solid #ffffff24;
-}
-.key-art {
-  background: radial-gradient(circle at 50% 42%, #b78a55 0 3%, transparent 4%), linear-gradient(155deg, #211e22, #49313a 55%, #17171b);
-}
-.down-art {
-  background: radial-gradient(ellipse at 50% 68%, #d3a66e 0 2%, transparent 3%), linear-gradient(160deg, #172c36, #31535a 48%, #101b26);
-}
-.cover-topline, .cover-bottomline {
-  position: absolute;
-  left: 10px;
-  right: 10px;
+  padding: 14px;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border: 1px dashed var(--line);
+  color: var(--muted);
   text-align: center;
-  font: 8px Arial, sans-serif;
-  letter-spacing: 2px;
+  overflow-wrap: anywhere;
 }
-.cover-topline { top: 18px; }
-.cover-bottomline { bottom: 18px; font-size: 7px; }
-.cover-title {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  font-size: clamp(27px, 4vw, 39px);
-  line-height: 1.02;
-  letter-spacing: 3px;
-  text-shadow: 0 2px 8px #0008;
+.upcoming-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
-.key-symbol {
-  font-size: 54px;
-  line-height: 1;
-  color: #d8b77c;
-  margin-bottom: 14px;
-  text-shadow: 0 0 18px #d8b77c88;
-}
-.down-orbit {
-  width: 105px;
-  height: 105px;
-  border: 1px solid #d7c3a0aa;
-  border-radius: 50%;
-  margin-bottom: 18px;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 0 28px #c5a77a44;
-}
-.down-orbit span {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: #d7b27d;
-  box-shadow: 0 0 25px #d7b27d99;
+.image-location {
+  font: 12px/1.6 Arial, sans-serif;
+  color: var(--muted);
 }
 .upcoming-book-card h3 {
   margin: 8px 0 2px;
   font-size: 25px;
   font-weight: normal;
+}
+.upcoming-actions {
+  justify-content: center;
+  margin-top: 16px;
+  gap: 8px;
+}
+.upcoming-actions .primary-btn,
+.upcoming-actions .secondary-btn {
+  padding: 9px 13px;
+  font-size: 12px;
 }
 .coming-label {
   color: var(--wine);
@@ -412,7 +406,8 @@ footer {
 
   .upcoming-slide { padding: 22px 38px; }
 
-  .upcoming-books { grid-template-columns: 1fr; max-width: 360px; }
+  .upcoming-books { max-width: 100%; gap: 14px; }
+  .upcoming-book-card { flex-basis: 82%; min-width: 82%; }
   .upcoming-section { padding: 25px 16px; }
 
   .about-photo {
@@ -576,7 +571,7 @@ footer {
     </div>
 
     <div class="preview-book">
-      <img src="dream-past-cover.jpg" alt="The Dream Past book cover" class="preview-cover">
+      <img src="./dream-past-cover.jpg" alt="The Dream Past book cover" class="preview-cover">
       <div>
         <article class="preview-page" aria-live="polite">
           <div>
@@ -655,7 +650,7 @@ Slowly, Lily opened her eyes. She turned towards her father and studied his slee
 
     <div>
       <img
-        src="dream-past-cover.jpg"
+        src="./dream-past-cover.jpg"
         alt="The Dream Past book cover"
         class="book-cover"
       >
@@ -692,13 +687,13 @@ Slowly, Lily opened her eyes. She turned towards her father and studied his slee
 
         <a
           class="primary-btn"
-          href="details.html?access=buy">
+          href="details.html?book=the-dream-past&access=buy">
           Buy · ₹50
         </a>
 
         <a
           class="secondary-btn"
-          href="details.html?access=rent">
+          href="details.html?book=the-dream-past&access=rent">
           Rent · ₹25
         </a>
 
@@ -715,27 +710,37 @@ Slowly, Lily opened her eyes. She turned towards her father and studied his slee
   <div class="upcoming-section">
     <div class="eyebrow">Coming soon</div>
     <h2>Upcoming books</h2>
-    <div class="upcoming-books">
+    <div class="upcoming-books" id="upcoming-books-track">
       <article class="upcoming-book-card">
-        <div class="book-art key-art" role="img" aria-label="The Key book cover preview">
-          <div class="cover-topline">A STORY BY ANSHUMAN MOHANKUDA</div>
-          <div class="key-symbol">✦</div>
-          <div class="cover-title">THE<br>KEY</div>
-          <div class="cover-bottomline">SOME DOORS KEEP SECRETS</div>
+        <div class="book-art">
+          <!-- Add the cover image beside index.html using this exact path. -->
+          <img src="./the-key-cover.jpg" alt="The Key book cover" class="upcoming-cover-image" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'">
+          <span class="image-location">Image location:<br>./the-key-cover.jpg</span>
         </div>
         <h3>The Key</h3>
         <p class="coming-label">Coming Soon</p>
+        <div class="actions upcoming-actions">
+          <a class="primary-btn" href="details.html?book=the-key&access=buy">Buy · ₹50</a>
+          <a class="secondary-btn" href="details.html?book=the-key&access=rent">Rent · ₹25</a>
+        </div>
       </article>
       <article class="upcoming-book-card">
-        <div class="book-art down-art" role="img" aria-label="Down World book cover preview">
-          <div class="cover-topline">A STORY BY ANSHUMAN MOHANKUDA</div>
-          <div class="down-orbit"><span></span></div>
-          <div class="cover-title">DOWN<br>WORLD</div>
-          <div class="cover-bottomline">A JOURNEY BEYOND THE SURFACE</div>
+        <div class="book-art">
+          <!-- Add the cover image beside index.html using this exact path. -->
+          <img src="./down-world-cover.jpg" alt="Down World book cover" class="upcoming-cover-image" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'">
+          <span class="image-location">Image location:<br>./down-world-cover.jpg</span>
         </div>
         <h3>Down World</h3>
         <p class="coming-label">Coming Soon</p>
+        <div class="actions upcoming-actions">
+          <a class="primary-btn" href="details.html?book=down-world&access=buy">Buy · ₹50</a>
+          <a class="secondary-btn" href="details.html?book=down-world&access=rent">Rent · ₹25</a>
+        </div>
       </article>
+    </div>
+    <div class="upcoming-book-controls" aria-label="Upcoming books navigation">
+      <button type="button" id="upcoming-books-prev" aria-label="Previous books">← Previous</button>
+      <button type="button" id="upcoming-books-next" aria-label="Next books">Next →</button>
     </div>
   </div>
 
@@ -916,5 +921,22 @@ Daniel continued eating, barely looking up.
   });
 })();
 </script>
-\n</body>
+
+<script>
+(function () {
+  const track = document.getElementById("upcoming-books-track");
+  const prev = document.getElementById("upcoming-books-prev");
+  const next = document.getElementById("upcoming-books-next");
+  if (!track || !prev || !next) return;
+  function slide(direction) {
+    const card = track.querySelector(".upcoming-book-card");
+    if (!card) return;
+    const gap = parseFloat(getComputedStyle(track).gap) || 0;
+    track.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap), behavior: "smooth" });
+  }
+  prev.addEventListener("click", function () { slide(-1); });
+  next.addEventListener("click", function () { slide(1); });
+})();
+</script>
+</body>
 </html>

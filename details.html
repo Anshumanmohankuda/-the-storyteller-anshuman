@@ -17,6 +17,10 @@
     .choice input{width:auto;margin-right:8px;accent-color:var(--gold)}
     .choice label{display:inline;margin:0}.price{display:block;color:var(--gold);font-size:1.35rem;font-weight:bold;margin-top:8px}
     button{width:100%;margin-top:22px;border:0;border-radius:999px;background:var(--gold);color:#21170d;padding:15px;font-size:16px;font-weight:700;cursor:pointer}
+    .field-note{display:block;margin:6px 0 8px;color:#f0c987;font-size:14px;line-height:1.45}
+    select{width:100%;padding:14px;border-radius:10px;border:1px solid var(--line);background:#100d0a;color:white;font-size:16px}
+    .book-status{margin:10px 0 0;color:var(--gold);font-weight:700;min-height:24px}
+    button:disabled{opacity:.45;cursor:not-allowed}
     footer{margin:28px 0;color:var(--muted);font-size:14px} @media(max-width:520px){.choices{grid-template-columns:1fr}}
   </style>
 </head>
@@ -24,13 +28,22 @@
   <main class="wrap">
     <div class="top"><a href="index.html">← Back to bookstore</a></div>
     <h1>Choose how you'd like to read</h1>
-    <p class="muted">Select your book access option and enter your details. After payment, your request will be sent to the author for verification.</p>
+    <p class="muted">Choose your book and access option, then enter your details. Your payment will be verified before access is sent.</p>
     <section class="panel">
       <form id="accessForm">
+        <label for="bookChoice">Choose your book</label>
+        <select id="bookChoice" name="book" required>
+          <option value="the-dream-past">The Dream Past — Available</option>
+          <option value="the-key">The Key — Coming Soon</option>
+          <option value="down-world">Down World — Coming Soon</option>
+        </select>
+        <p class="book-status" id="bookStatus" aria-live="polite"></p>
+
         <label for="readerName">Your name</label>
         <input id="readerName" name="readerName" autocomplete="name" required maxlength="80" placeholder="Enter your name">
-        <label for="readerEmail">Your Gmail address</label>
-        <input id="readerEmail" name="readerEmail" type="email" autocomplete="email" required placeholder="you@gmail.com">
+        <label for="readerEmail">Your email address</label>
+        <span class="field-note">Important: Email Address. Please enter your correct and active email address. Your book link and password will be sent to this email after successful payment verification. Incorrect email addresses may prevent you from receiving your book.</span>
+        <input id="readerEmail" name="readerEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
         <label>Choose access</label>
         <div class="choices">
           <div class="choice">
@@ -44,20 +57,65 @@
             <span class="muted">15 days' access</span>
           </div>
         </div>
-        <button type="submit">Continue to payment</button>
+        <button id="continueButton" type="submit">Continue to payment</button>
       </form>
     </section>
     <footer>Questions? Contact <a href="mailto:ansukrish20@gmail.com" style="color:var(--gold)">ansukrish20@gmail.com</a> or <a href="tel:+916371891095" style="color:var(--gold)">+91 6371891095</a>.</footer>
   </main>
   <script>
-    document.getElementById('accessForm').addEventListener('submit', function(e){
+    const form = document.getElementById('accessForm');
+    const bookChoice = document.getElementById('bookChoice');
+    const bookStatus = document.getElementById('bookStatus');
+    const continueButton = document.getElementById('continueButton');
+    const readerEmail = document.getElementById('readerEmail');
+    const paramsFromHome = new URLSearchParams(window.location.search);
+
+    // Honour the book selected on the homepage, if present.
+    const requestedBook = paramsFromHome.get('book');
+    if (requestedBook && [...bookChoice.options].some(option => option.value === requestedBook)) {
+      bookChoice.value = requestedBook;
+    }
+
+    // Honour Buy/Rent selected on the homepage.
+    const requestedAccess = paramsFromHome.get('access');
+    if (requestedAccess === 'buy' || requestedAccess === 'rent') {
+      document.querySelector('input[name="access"][value="' + requestedAccess + '"]').checked = true;
+    }
+
+    function updateBookAvailability() {
+      const available = bookChoice.value === 'the-dream-past';
+      bookStatus.textContent = available ? 'Available for purchase or rent.' : 'Coming Soon — payment is not available yet.';
+      continueButton.disabled = !available;
+      document.querySelectorAll('input[name="access"]').forEach(input => input.disabled = !available);
+    }
+    bookChoice.addEventListener('change', updateBookAvailability);
+    updateBookAvailability();
+
+    form.addEventListener('submit', function(e) {
       e.preventDefault();
-      const name=document.getElementById('readerName').value.trim();
-      const email=document.getElementById('readerEmail').value.trim();
-      const access=document.querySelector('input[name="access"]:checked').value;
-      if(!name || !email){alert('Please enter your name and email.');return;}
-      const params=new URLSearchParams({name,email,access});
-      window.location.href='payment.html?'+params.toString();
+      if (!form.reportValidity()) return;
+      if (bookChoice.value !== 'the-dream-past') {
+        alert('This book is coming soon. Please choose The Dream Past for now.');
+        return;
+      }
+
+      const name = document.getElementById('readerName').value.trim();
+      const email = readerEmail.value.trim();
+      const access = document.querySelector('input[name="access"]:checked').value;
+      if (!name || !email) {
+        alert('Please enter your name and email address.');
+        return;
+      }
+
+      // Only pass details to the payment page here. The payment backend must
+      // verify payment before adding a confirmed purchase to the Google Sheet.
+      const nextParams = new URLSearchParams({
+        book: bookChoice.value,
+        name: name,
+        email: email,
+        access: access
+      });
+      window.location.href = 'payment.html?' + nextParams.toString();
     });
   </script>
 </body>
